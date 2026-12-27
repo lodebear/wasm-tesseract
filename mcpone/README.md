@@ -15,13 +15,14 @@ accuracy ranking. The scalar variant remains available for comparison.
 ## Build
 
 Requirements: CMake 3.22+, Make, a native C/C++ compiler, curl, tar, patch,
-SHA-256 tools, and **wasi-sdk 33.0**. Use the SDK's complete sysroot, not just
-its clang executable. SDK 34 builds run in a recent standalone Wasmtime, but
-import `wasi:cli/exit@0.2.12.exit-with-code`, which the tested MonoCP host does
-not implement. SDK 33 uses WASI 0.2.6 imports and works with that host.
+SHA-256 tools, and **wasi-sdk 35**. Build the Preview 2 sysroot from
+`lodebear/wasi-libc` alongside this repository. Set `WASI_SYSROOT` to change
+the default `../wasi-libc/sysroot-wasip2`. The host must provide
+`wasi:cli/exit@0.2.12.exit-with-code`.
 
 ```sh
-export WASI_SDK_PATH=/path/to/wasi-sdk-33.0
+export WASI_SDK_PATH=/path/to/wasi-sdk-35
+../wasi-libc/build-wasi-libc.sh
 export TESSERACT_BUILD_ROOT=/path/to/build-output
 ./build-tesseract-wasi.sh wasip2-simd
 ./build-tesseract-wasi.sh wasip2

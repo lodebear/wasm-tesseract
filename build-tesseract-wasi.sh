@@ -40,10 +40,11 @@ CFLAGS="-O2 -ffile-prefix-map=$ROOT=/src/tesseract -ffile-prefix-map=$WORK=/buil
 CXXFLAGS="$CFLAGS"
 LINKFLAGS=""
 if [ "$MODE" != native ]; then
-  : "${WASI_SDK_PATH:?Set WASI_SDK_PATH to wasi-sdk 33.0}"
-  SDK_VERSION="$(head -n 1 "$WASI_SDK_PATH/VERSION")"
-  [[ "$SDK_VERSION" = 33.0* ]] || { echo 'This MonoCP build requires wasi-sdk 33.0 (WASI 0.2.6 imports).' >&2; exit 1; }
-  COMMON+=(-DCMAKE_TOOLCHAIN_FILE="$WASI_SDK_PATH/share/cmake/wasi-sdk-p2.cmake" -DCMAKE_FIND_ROOT_PATH="$PREFIX;$WASI_SDK_PATH/share/wasi-sysroot")
+  : "${WASI_SDK_PATH:?Set WASI_SDK_PATH to wasi-sdk 35}"
+  SYSROOT="${WASI_SYSROOT:-$ROOT/../wasi-libc/sysroot-wasip2}"
+  COMMON+=(-DCMAKE_TOOLCHAIN_FILE="$WASI_SDK_PATH/share/cmake/wasi-sdk-p2.cmake"
+           -DCMAKE_SYSROOT="$SYSROOT" -DCMAKE_FIND_ROOT_PATH="$PREFIX;$SYSROOT")
+  CFLAGS+=" --target=wasm32-wasip2 -ffile-prefix-map=$SYSROOT=/sysroot"
   CFLAGS+=" -mllvm -wasm-enable-sjlj -mllvm -wasm-use-legacy-eh=false -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_PROCESS_CLOCKS"
   if [ "$MODE" = wasip2-simd ]; then CFLAGS+=" -msimd128"; fi
   CXXFLAGS="$CFLAGS -fwasm-exceptions"
